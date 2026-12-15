@@ -4,6 +4,8 @@
 
 ▶️ **Watch the step-by-step build on YouTube:** [https://youtu.be/Um0lP5chOPM](https://youtu.be/Um0lP5chOPM)  ·  📺 [@GyanBuildsAI](https://www.youtube.com/@GyanBuildsAI?sub_confirmation=1)  ·  🌐 [gyanbuildsai.github.io](https://gyanbuildsai.github.io)
 
+⬇️ **Download the code (no git needed):** [rag-policy-assistant-v1.0.zip](https://github.com/GyanBuildsAI/rag-policy-assistant/releases/download/v1.0/rag-policy-assistant-v1.0.zip)  ·  [Release notes v1.0](https://github.com/GyanBuildsAI/rag-policy-assistant/releases/tag/v1.0) (the exact code from the video)
+
 An internal assistant that answers employee questions **only from company policy documents**, cites its sources,
 refuses to guess, streams answers like ChatGPT, and can be embedded in any website with one script tag.
 
