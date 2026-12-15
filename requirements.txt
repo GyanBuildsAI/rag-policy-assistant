@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+python-dotenv
+pypdf
+langchain-core
+langchain-text-splitters
+langchain-chroma
+fastembed
+rank-bm25
+langchain-groq
+pytest
+python-multipart

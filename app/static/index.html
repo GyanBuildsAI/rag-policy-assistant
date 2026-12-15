@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Policy Assistant</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f4f6fa; height: 100vh; display: flex; flex-direction: column; }
+  header { background: #0b3d91; color: #fff; padding: 12px 16px; font-weight: 600; }
+  header small { display: block; font-weight: 400; opacity: .8; }
+  #log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 85%; padding: 10px 12px; border-radius: 12px; white-space: pre-wrap; line-height: 1.4; }
+  .user { align-self: flex-end; background: #0b3d91; color: #fff; }
+  .bot { align-self: flex-start; background: #fff; border: 1px solid #dde3ee; }
+  .sources { margin-top: 8px; font-size: 12px; color: #555; border-top: 1px solid #eee; padding-top: 6px; }
+  .sources details { margin: 2px 0; }
+  .suggest { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 16px 8px; }
+  .suggest button { border: 1px solid #b9c6e0; background: #fff; border-radius: 14px; padding: 4px 10px; cursor: pointer; font-size: 12px; }
+  form { display: flex; gap: 8px; padding: 12px; background: #fff; border-top: 1px solid #dde3ee; }
+  input { flex: 1; padding: 10px; border: 1px solid #c8d1e0; border-radius: 8px; font-size: 14px; }
+  form button { background: #0b3d91; color: #fff; border: 0; border-radius: 8px; padding: 0 16px; cursor: pointer; }
+  form button:disabled { opacity: .5; }
+</style>
+</head>
+<body>
+<header>Policy Assistant <small>Answers from Northwind Retail policies, with sources</small></header>
+<div id="log"></div>
+<div class="suggest" id="suggest"></div>
+<form id="f"><input id="q" autofocus placeholder="Ask about leave, travel, IT security, remote work..." autocomplete="off"><button id="send">Send</button></form>
+<script>
+const log = document.getElementById('log'), form = document.getElementById('f'), input = document.getElementById('q'), send = document.getElementById('send');
+const history = [];
+const examples = ["How many sick days do I get?", "Can I fly business class to London?", "What should I do if I lose my laptop?", "What is the internet allowance?"];
+for (const e of examples) { const b = document.createElement('button'); b.textContent = e; b.onclick = () => { input.value = e; form.requestSubmit(); }; document.getElementById('suggest').appendChild(b); }
+
+function bubble(cls, text) { const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+
+// Escape HTML first, then allow **bold** only: safe minimal formatting for model output
+function render(el, text) {
+  const safe = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  el.innerHTML = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+}
+
+function showSources(el, sources) {
+  const box = document.createElement('div'); box.className = 'sources'; box.textContent = 'Sources:';
+  for (const s of sources) {
+    const det = document.createElement('details'), sum = document.createElement('summary');
+    sum.textContent = `[${s.n}] ${s.source}${s.section ? ' - ' + s.section : ''}${s.page ? ' (p.' + s.page + ')' : ''}`;
+    const p = document.createElement('div'); p.textContent = s.snippet + '...';
+    det.append(sum, p); box.appendChild(det);
+  }
+  el.appendChild(box);
+}
+
+form.onsubmit = async (ev) => {
+  ev.preventDefault();
+  const question = input.value.trim(); if (!question) return;
+  input.value = ''; send.disabled = true; bubble('user', question);
+  const bot = bubble('bot', '…'); let answer = '', sources = [];
+  try {
+    const res = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, history }) });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const reader = res.body.getReader(), decoder = new TextDecoder(); let buf = '';
+    while (true) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const parts = buf.split('\n\n'); buf = parts.pop();
+      for (const p of parts) {
+        if (!p.startsWith('data: ')) continue;
+        const e = JSON.parse(p.slice(6));
+        if (e.type === 'sources') sources = e.sources;
+        else if (e.type === 'token') { answer += e.content; render(bot, answer); log.scrollTop = log.scrollHeight; }
+        else if (e.type === 'error') { answer = e.content; bot.textContent = answer; }
+      }
+    }
+    showSources(bot, sources);
+    history.push({ role: 'user', content: question }, { role: 'assistant', content: answer });
+    if (history.length > 12) history.splice(0, history.length - 12);
+  } catch (err) { bot.textContent = 'Error: ' + err.message; }
+  send.disabled = false; input.focus();
+};
+</script>
+</body>
+</html>
