@@ -1,4 +1,9 @@
-"""Offline tests: chunking, RRF fusion and the assistant flow with a fake LLM (no API key)."""
+"""Offline tests: chunking, RRF fusion and the assistant flow with a fake LLM (no API key).
+
+Run:  pytest -v
+Why tests? When you change something (chunk size, prompt, model), they tell you in seconds if you broke it.
+The LLM and the retriever are replaced with fakes, so the tests are fast, free and give the same result every time.
+"""
 from langchain_core.language_models.fake_chat_models import FakeListChatModel
 
 from app import config
@@ -26,6 +31,7 @@ def test_chunks_keep_section_and_header():
 
 
 class FakeRetriever:
+    """Pretends to search: always returns one known chunk, so the test checks only the assistant's logic."""
     chunks = {}
 
     def retrieve(self, q, mode):
@@ -34,6 +40,7 @@ class FakeRetriever:
 
 
 def test_assistant_answer_and_stream():
+    # FakeListChatModel replies with these strings in order, instead of calling a real LLM
     llm = FakeListChatModel(responses=["You get 12 days of sick leave [1].", "standalone?", "Yes [1]."])
     bot = PolicyAssistant(retriever=FakeRetriever(), llm=llm)
     out = bot.answer("How many sick days?")

@@ -1,12 +1,28 @@
-fastapi
-uvicorn
-python-dotenv
-pypdf
-langchain-core
-langchain-text-splitters
-langchain-chroma
-fastembed
-rank-bm25
-langchain-groq
-pytest
-python-multipart
+# Python 3.12. Install with:  pip install -r requirements.txt
+# Versions are pinned (==) to the exact versions used in the video, so the code works the same for you.
+# New to a term below? See GLOSSARY.md.
+
+# --- Web API (Step 6) ---
+fastapi==0.168.0                 # builds the REST API: /api/chat, /api/ask, /docs (Swagger page)
+uvicorn==0.56.0                  # the web server that runs the FastAPI app
+python-multipart==0.0.34         # lets FastAPI accept file uploads (admin: add a policy document)
+
+# --- Settings (Step 2) ---
+python-dotenv==1.2.4             # reads secrets like GROQ_API_KEY from the .env file (never hard-code keys)
+
+# --- Reading and splitting documents (Step 3) ---
+pypdf==7.3.1                     # extracts text from PDF policy files, page by page
+langchain-core==1.9.4            # LangChain basics: Document, messages, the Embeddings interface
+langchain-text-splitters==1.2.0  # splits long documents into small "chunks" by heading and size
+
+# --- Search (Steps 3 and 4) ---
+fastembed==0.9.1                 # turns text into vectors (embeddings) + reranker model; runs locally, free, no GPU
+langchain-chroma==1.2.0          # Chroma vector database: stores the vectors, finds chunks with similar meaning
+chromadb==1.5.9                  # (installed by langchain-chroma; pinned here so it doesn't change under you)
+rank-bm25==0.2.2                 # BM25 keyword search: finds exact words like "USB" or "MFA"
+
+# --- The LLM (Steps 2 and 5) ---
+langchain-groq==1.2.1            # connects to Groq's free API to run the LLM that writes the answer
+
+# --- Testing (Step 7) ---
+pytest==9.2.0                    # runs the tests in tests/ (no API key needed)

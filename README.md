@@ -7,6 +7,26 @@
 An internal assistant that answers employee questions **only from company policy documents**, cites its sources,
 refuses to guess, streams answers like ChatGPT, and can be embedded in any website with one script tag.
 
+> 🧑‍🎓 **Beginner?** Start with **[GLOSSARY.md](GLOSSARY.md)**: every new word (RAG, embedding, vector database,
+> BM25, reranker, streaming...) explained in simple language. Every code file also starts with a short
+> "what and why" note, and the important lines have comments.
+
+## How it works, in one picture
+```text
+ Employee asks: "How many sick days do I get?"
+        │
+        ▼
+ 1. SEARCH the policies ── by meaning (vectors) + by keywords (BM25) ── keep the best 4 chunks
+        │
+        ▼
+ 2. PROMPT the LLM: "Answer ONLY from these passages [1]..[4], cite them, refuse if not there"
+        │
+        ▼
+ 3. ANSWER streams back: "You get 12 days of paid sick leave [1]."  + source: leave_policy.md
+```
+
+### The full pipeline
+
 ```text
 INGEST (offline, re-run when documents change)
  policies (.md/.pdf/.txt) -> split by headings -> split by size + overlap -> add "[Doc | Section]" header
@@ -46,6 +66,7 @@ gyanbuildsai-policy-assistant/
 │   └── static/         chat page, widget.js, client site example
 ├── data/docs/          the policy documents
 ├── tests/              offline unit tests
+├── GLOSSARY.md         every new term explained for beginners
 ├── cli.py              terminal chat
 ├── Dockerfile, requirements.txt, .env.example
 ```
@@ -62,6 +83,7 @@ python cli.py                        # chat in the terminal
 uvicorn app.api:app --port 8000      # http://127.0.0.1:8000  ·  /docs for Swagger
 pytest -v                            # 5 tests, no API key needed
 ```
+Versions in `requirements.txt` are pinned to the ones used in the video, and each line says what the package is for.
 
 ### Docker
 ```bash
