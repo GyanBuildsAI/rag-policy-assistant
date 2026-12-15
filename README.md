@@ -2,7 +2,7 @@
 
 **Gyan Builds AI · Video 01**: real apps built with AI, from idea to production.
 
-▶️ **Watch the step-by-step build on YouTube:** [youtube.com/@GyanBuildsAI](https://www.youtube.com/@GyanBuildsAI)  ·  🌐 [gyanbuildsai.github.io](https://gyanbuildsai.github.io)
+▶️ **Watch the step-by-step build on YouTube:** [https://youtu.be/Um0lP5chOPM](https://youtu.be/Um0lP5chOPM)  ·  📺 [@GyanBuildsAI](https://www.youtube.com/@GyanBuildsAI?sub_confirmation=1)  ·  🌐 [gyanbuildsai.github.io](https://gyanbuildsai.github.io)
 
 An internal assistant that answers employee questions **only from company policy documents**, cites its sources,
 refuses to guess, streams answers like ChatGPT, and can be embedded in any website with one script tag.
