@@ -116,7 +116,7 @@ Built on the **Gyan Builds AI** YouTube channel ([@GyanBuildsAI](https://www.you
 
 ## Notes
 - "Northwind Retail" and its policies in `data/docs/` are fictional sample data.
-- This is a learning project: the 12-question check in the video is a functional demo, not a production benchmark.
+- This is a real-time project: the 12-question check in the video is a functional demo, not a production benchmark.
   Before real use, add sign-in, protect the admin endpoints, rate-limit the chat and evaluate on real questions.
 
 ## Support
